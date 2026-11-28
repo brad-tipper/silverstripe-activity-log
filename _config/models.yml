@@ -1,0 +1,118 @@
+---
+Name: activity-log-models
+After: '#activity-log'
+---
+# Tracked models. Subclasses inherit their parent's settings; classes that are not installed are ignored.
+# Options: category, label, title_field, events (disable with `publish: false`), severity (per action),
+# ignore_fields, record_changes, context, relations, history_tab. Set a class to `false` to stop tracking it.
+BradTipper\ActivityLog\ActivityLogger:
+  models:
+    SilverStripe\CMS\Model\SiteTree:
+      category: content
+      history_tab: true
+      ignore_fields:
+        - Sort
+        - HasBrokenFile
+        - HasBrokenLink
+        - ReportClass
+    SilverStripe\CMS\Model\VirtualPage:
+      ignore_fields:
+        - VersionID
+
+    DNADesign\Elemental\Models\BaseElement:
+      category: content
+      ignore_fields:
+        - Sort
+      context:
+        page: getPage.Title
+
+    SilverStripe\Assets\File:
+      category: files
+
+    SilverStripe\SiteConfig\SiteConfig:
+      category: settings
+      history_tab: true
+
+    SilverStripe\Security\Member:
+      category: users
+      history_tab: true
+      relations:
+        - Groups
+      context:
+        email: Email
+      ignore_fields:
+        - Password
+        - Salt
+        - PasswordEncryption
+        - PasswordExpiry
+        - TempIDHash
+        - TempIDExpired
+        - AutoLoginHash
+        - AutoLoginExpired
+        - AutoLoginTempHash
+        - FailedLoginCount
+        - LockedOutUntil
+        - NumVisit
+        - LastViewed
+        - HasConfiguredDashboard
+    SilverStripe\Security\Group:
+      category: permissions
+      history_tab: true
+      relations:
+        - Members
+        - Roles
+      severity:
+        deleted: warning
+    SilverStripe\Security\Permission:
+      category: permissions
+      label: Permission
+      title_field: Code
+      severity:
+        created: warning
+        updated: warning
+      context:
+        group: Group.Title
+    SilverStripe\Security\PermissionRole:
+      category: permissions
+      severity:
+        created: warning
+        updated: warning
+    SilverStripe\Security\PermissionRoleCode:
+      category: permissions
+      label: Role permission
+      title_field: Code
+      severity:
+        created: warning
+        updated: warning
+      context:
+        role: Role.Title
+
+    SilverStripe\UserForms\Model\EditableFormField:
+      category: forms
+      label: Form field
+      events:
+        published: false
+        unpublished: false
+      ignore_fields:
+        - Sort
+      context:
+        form: Parent.Title
+    SilverStripe\UserForms\Model\Recipient\EmailRecipient:
+      category: forms
+      label: Email recipient
+      title_field: EmailAddress
+      events:
+        published: false
+        unpublished: false
+      context:
+        form: Form.Title
+    # Submissions are logged as `form.submitted`; submitted values are never copied into the log.
+    SilverStripe\UserForms\Model\Submission\SubmittedForm:
+      category: forms
+      label: Form submission
+      record_changes: false
+      events:
+        created: false
+        updated: false
+      context:
+        form: Parent.Title

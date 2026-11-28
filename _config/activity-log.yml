@@ -1,0 +1,91 @@
+---
+Name: activity-log
+---
+SilverStripe\ORM\DataObject:
+  extensions:
+    activityLog: BradTipper\ActivityLog\Extensions\TrackedModelExtension
+SilverStripe\Security\Member:
+  extensions:
+    activityLogAuth: BradTipper\ActivityLog\Extensions\MemberAuthExtension
+SilverStripe\Security\MemberAuthenticator\LostPasswordHandler:
+  extensions:
+    activityLog: BradTipper\ActivityLog\Extensions\LostPasswordExtension
+SilverStripe\Dev\Command\DbBuild:
+  extensions:
+    activityLog: BradTipper\ActivityLog\Extensions\DbBuildExtension
+
+BradTipper\ActivityLog\ActivityLogger:
+  enabled: true
+  # Log activity from the command line (tasks, queued jobs)
+  log_cli: true
+  # Entries older than this are removed by the prune job and task. 0 keeps them forever.
+  retention_days: 365
+  # When the queued prune job next runs, as a PHP relative time: 'tomorrow 02:00',
+  # 'next sunday 03:30', '+6 hours'. false turns the job off. Run db:build after changing it.
+  prune_schedule: 'tomorrow 02:00'
+  record_ip: true
+  anonymise_ip: false
+  record_user_agent: true
+  max_value_length: 2000
+  # Re-throw logging errors instead of only reporting them (useful in development)
+  throw_errors: false
+
+  # Event names to skip. Wildcards allowed, e.g. "record.*" or "auth.logout"
+  exclude_events: []
+  # Actor email addresses to skip
+  exclude_members: []
+  # IP addresses or CIDR ranges to skip
+  exclude_ips: []
+
+  # Values of fields and data keys matching these (case-insensitive wildcards) are never stored
+  redact_fields:
+    - '*password*'
+    - 'salt'
+    - '*token*'
+    - '*secret*'
+    - '*apikey*'
+    - '*api_key*'
+    - '*privatekey*'
+    - '*private_key*'
+    - 'tempidhash'
+    - 'autologinhash'
+
+  # Never reported as changes, on any model
+  ignore_fields:
+    - ID
+    - ClassName
+    - RecordClassName
+    - Created
+    - LastEdited
+    - Version
+
+  # Classes that add custom data to every entry. See docs/extending.md
+  context_providers: {}
+
+  # Placeholders: {actor} {type} {object} {fields} and {data.<key>}
+  events:
+    record.created: { title: 'Created', severity: info, message: '{actor} created {type} "{object}"' }
+    record.updated: { title: 'Updated', severity: info, message: '{actor} updated {type} "{object}" ({fields})' }
+    record.deleted: { title: 'Deleted', severity: warning, message: '{actor} deleted {type} "{object}"' }
+    record.published: { title: 'Published', severity: notice, message: '{actor} published {type} "{object}"' }
+    record.unpublished: { title: 'Unpublished', severity: notice, message: '{actor} unpublished {type} "{object}"' }
+    record.archived: { title: 'Archived', severity: warning, message: '{actor} archived {type} "{object}"' }
+    record.restored: { title: 'Restored', severity: notice, message: '{actor} restored {type} "{object}"' }
+    record.rolled_back: { title: 'Rolled back', severity: notice, message: '{actor} rolled back {type} "{object}" to version {data.version}' }
+    relation.added: { title: 'Relation added', severity: notice, message: '{actor} added {data.item_type} "{data.item}" to {data.relation} of {type} "{object}"' }
+    relation.removed: { title: 'Relation removed', severity: notice, message: '{actor} removed {data.item_type} "{data.item}" from {data.relation} of {type} "{object}"' }
+    auth.login: { title: 'Logged in', category: auth, severity: info, message: '{actor} logged in' }
+    auth.logout: { title: 'Logged out', category: auth, severity: info, message: '{actor} logged out' }
+    auth.login_failed: { title: 'Login failed', category: auth, severity: warning, message: 'Failed login for "{data.identifier}"' }
+    auth.locked_out: { title: 'Locked out', category: auth, severity: critical, message: '"{object}" was locked out after repeated failed logins' }
+    auth.password_changed: { title: 'Password changed', category: auth, severity: notice, message: '{actor} changed the password of "{object}"' }
+    auth.password_reset_requested: { title: 'Password reset requested', category: auth, severity: notice, message: 'Password reset requested for "{data.identifier}"' }
+    form.submitted: { title: 'Form submitted', category: forms, severity: info, message: '{actor} submitted the form on "{object}"' }
+    system.build: { title: 'Database built', category: system, severity: notice, message: '{actor} ran a database build' }
+---
+Only:
+  classexists: 'SilverStripe\UserForms\Model\Submission\SubmittedForm'
+---
+SilverStripe\UserForms\Model\Submission\SubmittedForm:
+  extensions:
+    activityLogSubmission: BradTipper\ActivityLog\Extensions\SubmittedFormExtension

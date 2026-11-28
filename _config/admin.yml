@@ -1,0 +1,76 @@
+---
+Name: activity-log-admin
+After: '#activity-log'
+---
+BradTipper\ActivityLog\Admin\ActivityLogAdmin:
+  url_segment: activity-log
+  menu_title: Activity log
+  menu_icon_class: font-icon-list
+  page_length: 50
+  export: true
+  # Show "What this user did" on each member's Activity tab
+  member_actions: true
+
+  # Columns for every grid: field => heading. `Data.<key>` shows a custom data value.
+  # Set a column to `false` to hide it.
+  columns:
+    Created.Nice: When
+    SeverityTitle: Severity
+    ActorName: User
+    Message: Activity
+    IP: IP address
+
+  export_columns:
+    ID: ID
+    Created: When
+    Severity: Severity
+    Category: Category
+    Event: Event
+    ActorName: User
+    ActorEmail: Email
+    Message: Activity
+    ObjectClass: Record type
+    ObjectID: Record ID
+    ObjectTitle: Record
+    IP: IP address
+    UserAgent: User agent
+    Source: Source
+    URL: Path
+    Changes: Changes
+    ExtraData: Custom data
+
+  # One tab per view. Options: title, filters (any DataList filter), columns (replaces the defaults),
+  # sort. Set a view to `false` to remove it.
+  views:
+    all:
+      title: All activity
+    security:
+      title: Security
+      filters:
+        Category:
+          - auth
+          - users
+          - permissions
+    content:
+      title: Content
+      filters:
+        Category:
+          - content
+          - files
+          - settings
+    forms:
+      title: Forms
+      filters:
+        Category:
+          - forms
+
+# Search form filters. Set one to `false` to hide it.
+BradTipper\ActivityLog\Model\ActivityLogEntry:
+  search_filters:
+    Created: true
+    Event: true
+    Category: true
+    Severity: true
+    ActorName: true
+    ObjectTitle: true
+    IP: true
