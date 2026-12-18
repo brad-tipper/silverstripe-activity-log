@@ -1,3 +1,5 @@
+> **Beta:** this repo is considered beta and should not be used in production.
+
 # silverstripe-activity-log
 
 [![CI](https://github.com/brad-tipper/silverstripe-activity-log/actions/workflows/ci.yml/badge.svg)](https://github.com/brad-tipper/silverstripe-activity-log/actions/workflows/ci.yml)
